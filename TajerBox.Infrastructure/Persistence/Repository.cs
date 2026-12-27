@@ -4,10 +4,6 @@ using TajerBox.Domain.Interfaces;
 
 namespace TajerBox.Infrastructure.Persistence;
 
-/// <summary>
-/// EF Core implementation of <see cref="IRepository{TEntity}"/>, over one entity set.
-/// </summary>
-/// <typeparam name="TEntity">The entity this repository stores.</typeparam>
 public class Repository<TEntity> : IRepository<TEntity>
     where TEntity : BaseEntity
 {

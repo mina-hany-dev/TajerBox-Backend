@@ -3,10 +3,6 @@ using TajerBox.Domain.Interfaces;
 
 namespace TajerBox.Infrastructure.Persistence;
 
-/// <summary>
-/// EF Core implementation of <see cref="IUnitOfWork"/>: saves and transactions over
-/// <see cref="TajerBoxDbContext"/>.
-/// </summary>
 public class UnitOfWork : IUnitOfWork
 {
     private readonly TajerBoxDbContext _context;
