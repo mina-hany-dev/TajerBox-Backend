@@ -42,4 +42,50 @@ public class UserTests
         Assert.Null(user.LastUpdatedAt);
         Assert.Null(user.LastLogin);
     }
+
+    [Fact]
+    public void New_user_gets_its_own_public_identifier()
+    {
+        var first = CreateUser();
+        var second = CreateUser();
+
+        Assert.NotEqual(Guid.Empty, first.PublicId);
+        Assert.NotEqual(first.PublicId, second.PublicId);
+        Assert.Equal(0, first.Id);
+    }
+
+    [Fact]
+    public void RecordSignIn_stores_the_login_time()
+    {
+        var user = CreateUser();
+        var at = new DateTime(2026, 12, 27, 18, 0, 0, DateTimeKind.Utc);
+
+        user.RecordSignIn(at);
+
+        Assert.Equal(at, user.LastLogin);
+    }
+
+    [Fact]
+    public void MarkUpdated_stores_the_update_time()
+    {
+        var user = CreateUser();
+        var at = new DateTime(2026, 12, 27, 18, 30, 0, DateTimeKind.Utc);
+
+        user.MarkUpdated(at);
+
+        Assert.Equal(at, user.LastUpdatedAt);
+    }
+
+    [Fact]
+    public void Delete_retires_the_user_without_removing_the_row()
+    {
+        var user = CreateUser();
+        var at = new DateTime(2026, 12, 27, 19, 0, 0, DateTimeKind.Utc);
+
+        user.Delete(at);
+
+        Assert.True(user.IsDeleted);
+        Assert.Equal(at, user.LastUpdatedAt);
+        Assert.Equal("Mina", user.FirstName);
+    }
 }
