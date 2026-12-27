@@ -6,6 +6,7 @@ public class User : BaseEntity
 {
     protected User()
     {
+        PublicId = Guid.NewGuid();
     }
 
     public User(
@@ -15,6 +16,7 @@ public class User : BaseEntity
         string country,
         Gender gender,
         string hashPassword)
+        : this()
     {
         FirstName = firstName;
         Email = email;
@@ -24,6 +26,8 @@ public class User : BaseEntity
         HashPassword = hashPassword;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public Guid PublicId { get; private set; }
 
     public string FirstName { get; private set; } = null!;
 
