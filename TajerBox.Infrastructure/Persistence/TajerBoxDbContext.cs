@@ -15,4 +15,18 @@ public class TajerBoxDbContext : DbContext
     }
 
     public DbSet<User> Users => Set<User>();
+
+    public DbSet<Seller> Sellers => Set<Seller>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Seller carries exactly the columns of User, so both live in the one table and the
+        // discriminator says which kind of account a row is.
+        modelBuilder.Entity<User>()
+            .HasDiscriminator<string>("Discriminator")
+            .HasValue<User>("User")
+            .HasValue<Seller>("Seller");
+    }
 }
