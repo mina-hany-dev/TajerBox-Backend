@@ -54,4 +54,26 @@ public class User : BaseEntity
 
     /// <summary>Soft delete. A user is never removed from the table; this flag retires the row.</summary>
     public bool IsDeleted { get; private set; }
+
+    /// <summary>Records that the user signed in at the given time.</summary>
+    public void RecordSignIn(DateTime at)
+    {
+        LastLogin = at;
+    }
+
+    /// <summary>Records that the user's row was updated at the given time.</summary>
+    public void MarkUpdated(DateTime at)
+    {
+        LastUpdatedAt = at;
+    }
+
+    /// <summary>
+    /// Retires the user. The row stays in the table; the soft-delete flag is what removes it from
+    /// the product.
+    /// </summary>
+    public void Delete(DateTime at)
+    {
+        IsDeleted = true;
+        LastUpdatedAt = at;
+    }
 }
