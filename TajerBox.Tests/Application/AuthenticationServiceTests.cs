@@ -3,12 +3,20 @@ using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
 using TajerBox.Domain.Enums;
 using TajerBox.Domain.Interfaces;
+using TajerBox.Infrastructure.Authentication;
 
 namespace TajerBox.Tests.Application;
 
 public class AuthenticationServiceTests
 {
-    private static User CreateUser(string email)
+    private readonly Pbkdf2PasswordHasher _hasher = new Pbkdf2PasswordHasher();
+
+    private AuthenticationService CreateService(FakeUserRepository users, FakeTokenService tokens)
+    {
+        return new AuthenticationService(users, _hasher, tokens, new FakeUnitOfWork());
+    }
+
+    private User CreateStoredUser(string email, string password)
     {
         return new User(
             firstName: "Mina",
@@ -16,46 +24,91 @@ public class AuthenticationServiceTests
             phoneNumber: "+201000000000",
             country: "Egypt",
             gender: Gender.Male,
-            hashPassword: "hashed");
+            hashPassword: _hasher.Hash(password));
     }
 
-    private static AuthenticationService CreateService(FakeUserRepository users, FakeTokenService tokens)
+    private Task<RegisteredUser?> RegisterAsync(AuthenticationService service, string email, string password)
     {
-        return new AuthenticationService(users, tokens, new FakeUnitOfWork());
+        return service.RegisterAsync("Mina", email, "+201000000000", "Egypt", Gender.Male, password);
     }
 
     [Fact]
-    public async Task Issuing_tokens_stores_the_refresh_token_on_the_user()
+    public async Task Register_stores_the_password_hashed_and_returns_the_user_without_it()
     {
-        var user = CreateUser("mina@example.com");
+        var users = new FakeUserRepository();
+
+        var registered = await RegisterAsync(CreateService(users, new FakeTokenService()), "mina@example.com", "Str0ngPassword!");
+
+        Assert.NotNull(registered);
+        Assert.Equal("mina@example.com", registered!.Email);
+        Assert.Equal("Mina", registered.FirstName);
+        Assert.NotEqual(Guid.Empty, registered.PublicId);
+
+        var stored = Assert.Single(users.Users);
+        Assert.NotEqual("Str0ngPassword!", stored.HashPassword);
+        Assert.True(_hasher.Verify("Str0ngPassword!", stored.HashPassword));
+    }
+
+    [Fact]
+    public async Task Register_rejects_a_duplicate_email()
+    {
+        var users = new FakeUserRepository();
+        var service = CreateService(users, new FakeTokenService());
+
+        await RegisterAsync(service, "mina@example.com", "Str0ngPassword!");
+        var second = await RegisterAsync(service, "mina@example.com", "An0therPassword!");
+
+        Assert.Null(second);
+        Assert.Single(users.Users);
+    }
+
+    [Fact]
+    public async Task Login_with_the_right_password_returns_tokens_and_records_the_sign_in()
+    {
+        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
         var users = new FakeUserRepository(user);
 
-        var pair = await CreateService(users, new FakeTokenService()).IssueTokensAsync("mina@example.com");
+        var tokens = await CreateService(users, new FakeTokenService())
+            .LoginAsync("mina@example.com", "Str0ngPassword!");
 
-        Assert.NotNull(pair);
-        Assert.Equal("access-token-1", pair!.AccessToken);
-        Assert.Equal(user.RefreshToken, pair.RefreshToken);
-        Assert.Equal(user.RefreshTokenExpiryTime, pair.RefreshTokenExpiryTime);
+        Assert.NotNull(tokens);
+        Assert.Equal(user.RefreshToken, tokens!.RefreshToken);
+        Assert.NotNull(user.LastLogin);
     }
 
     [Fact]
-    public async Task Issuing_tokens_for_an_unknown_email_returns_nothing()
+    public async Task Login_with_a_wrong_password_returns_nothing_and_issues_no_token()
     {
-        var users = new FakeUserRepository(CreateUser("mina@example.com"));
+        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
+        var users = new FakeUserRepository(user);
 
-        var pair = await CreateService(users, new FakeTokenService()).IssueTokensAsync("nobody@example.com");
+        var tokens = await CreateService(users, new FakeTokenService())
+            .LoginAsync("mina@example.com", "wrong-password");
 
-        Assert.Null(pair);
+        Assert.Null(tokens);
+        Assert.Null(user.RefreshToken);
+        Assert.Null(user.LastLogin);
+    }
+
+    [Fact]
+    public async Task Login_with_an_unknown_email_returns_nothing()
+    {
+        var users = new FakeUserRepository();
+
+        var tokens = await CreateService(users, new FakeTokenService())
+            .LoginAsync("nobody@example.com", "Str0ngPassword!");
+
+        Assert.Null(tokens);
     }
 
     [Fact]
     public async Task Refreshing_rotates_the_refresh_token()
     {
-        var user = CreateUser("mina@example.com");
+        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
         var users = new FakeUserRepository(user);
         var service = CreateService(users, new FakeTokenService());
 
-        var first = await service.IssueTokensAsync("mina@example.com");
+        var first = await service.LoginAsync("mina@example.com", "Str0ngPassword!");
         var second = await service.RefreshAsync(first!.RefreshToken);
 
         Assert.NotNull(second);
@@ -66,23 +119,23 @@ public class AuthenticationServiceTests
     [Fact]
     public async Task Refreshing_with_an_expired_token_returns_nothing()
     {
-        var user = CreateUser("mina@example.com");
+        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
         user.SetRefreshToken("expired-token", DateTime.UtcNow.AddMinutes(-1));
         var users = new FakeUserRepository(user);
 
-        var pair = await CreateService(users, new FakeTokenService()).RefreshAsync("expired-token");
+        var tokens = await CreateService(users, new FakeTokenService()).RefreshAsync("expired-token");
 
-        Assert.Null(pair);
+        Assert.Null(tokens);
     }
 
     [Fact]
     public async Task Refreshing_with_an_unknown_token_returns_nothing()
     {
-        var users = new FakeUserRepository(CreateUser("mina@example.com"));
+        var users = new FakeUserRepository();
 
-        var pair = await CreateService(users, new FakeTokenService()).RefreshAsync("not-a-token");
+        var tokens = await CreateService(users, new FakeTokenService()).RefreshAsync("not-a-token");
 
-        Assert.Null(pair);
+        Assert.Null(tokens);
     }
 
     private class FakeTokenService : ITokenService
@@ -110,10 +163,12 @@ public class AuthenticationServiceTests
     {
         private readonly List<User> _users;
 
-        public FakeUserRepository(User user)
+        public FakeUserRepository(params User[] users)
         {
-            _users = new List<User> { user };
+            _users = new List<User>(users);
         }
+
+        public IReadOnlyList<User> Users => _users;
 
         public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
