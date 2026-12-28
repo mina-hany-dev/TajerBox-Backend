@@ -33,6 +33,9 @@ public static class DependencyInjection
         services.AddScoped<IProductImgRepository, ProductImgRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICartItemRepository, CartItemRepository>();
+        services.AddScoped<ICountryRepository, CountryRepository>();
+        services.AddScoped<ICityRepository, CityRepository>();
+        services.AddScoped<IStoreDetailsRepository, StoreDetailsRepository>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
