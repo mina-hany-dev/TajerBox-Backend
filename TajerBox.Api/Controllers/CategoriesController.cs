@@ -37,4 +37,12 @@ public class CategoriesController : ControllerBase
 
         return StatusCode(StatusCodes.Status201Created, result.Category);
     }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<CategoryDto>>> GetAll(CancellationToken cancellationToken)
+    {
+        var categories = await _categoryService.GetAllAsync(cancellationToken);
+
+        return Ok(categories);
+    }
 }
