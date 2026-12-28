@@ -17,7 +17,7 @@ public class PersistenceModelTests
     }
 
     [Fact]
-    public void User_and_seller_share_one_table_with_a_discriminator()
+    public void User_seller_and_admin_share_one_table_with_a_discriminator()
     {
         using var context = CreateContext();
 
@@ -27,7 +27,12 @@ public class PersistenceModelTests
         Assert.NotNull(userType);
         Assert.NotNull(sellerType);
         Assert.Equal(userType!.GetTableName(), sellerType!.GetTableName());
+        var adminType = context.Model.FindEntityType(typeof(Admin));
+
+        Assert.NotNull(adminType);
+        Assert.Equal(userType.GetTableName(), adminType!.GetTableName());
         Assert.NotNull(userType.FindProperty("Discriminator"));
         Assert.NotNull(sellerType.FindProperty("Discriminator"));
+        Assert.NotNull(adminType.FindProperty("Discriminator"));
     }
 }
