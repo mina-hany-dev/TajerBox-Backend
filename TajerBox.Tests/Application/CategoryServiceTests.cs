@@ -48,6 +48,29 @@ public class CategoryServiceTests
         Assert.Empty(categories.Categories);
     }
 
+
+    [Fact]
+    public async Task Listing_returns_every_category()
+    {
+        var categories = new FakeCategoryRepository(new Category("Fashion"), new Category("Food"));
+
+        var result = await CreateService(categories).GetAllAsync();
+
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, category => category.Name == "Fashion");
+        Assert.Contains(result, category => category.Name == "Food");
+    }
+
+    [Fact]
+    public async Task Listing_an_empty_table_returns_no_categories()
+    {
+        var categories = new FakeCategoryRepository();
+
+        var result = await CreateService(categories).GetAllAsync();
+
+        Assert.Empty(result);
+    }
+
     private class FakeCategoryRepository : ICategoryRepository
     {
         private readonly List<Category> _categories;
