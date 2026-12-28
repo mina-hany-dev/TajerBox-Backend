@@ -49,61 +49,66 @@ public class TajerBoxDbContext : DbContext
         modelBuilder.Entity<Order>(order =>
         {
             order.Property(item => item.TotalPrice).HasPrecision(18, 2);
-            order.HasOne<Cart>()
+            order.HasOne(item => item.Cart)
                 .WithMany()
                 .HasForeignKey(item => item.CartId);
         });
 
         modelBuilder.Entity<CartItem>(cartItem =>
         {
-            cartItem.HasOne<Cart>()
+            cartItem.HasOne(item => item.Cart)
                 .WithMany()
                 .HasForeignKey(item => item.CartId);
 
-            cartItem.HasOne<Product>()
+            cartItem.HasOne(item => item.Product)
                 .WithMany()
                 .HasForeignKey(item => item.ProductId);
         });
 
         modelBuilder.Entity<Cart>()
-            .HasOne<User>()
+            .HasOne(cart => cart.User)
             .WithMany()
             .HasForeignKey(cart => cart.UserId);
 
         modelBuilder.Entity<Product>(product =>
         {
             product.Property(item => item.Price).HasPrecision(18, 2);
-            product.HasOne<Store>()
+            product.HasOne(item => item.Store)
                 .WithMany()
                 .HasForeignKey(item => item.StoreId);
         });
 
         modelBuilder.Entity<ProductImg>()
-            .HasOne<Product>()
+            .HasOne(productImg => productImg.Product)
             .WithMany()
             .HasForeignKey(productImg => productImg.ProductId);
 
         modelBuilder.Entity<Shipping>(shipping =>
         {
             shipping.Property(item => item.Price).HasPrecision(18, 2);
-            shipping.HasOne<Store>()
+            shipping.HasOne(item => item.Store)
                 .WithMany()
                 .HasForeignKey(item => item.StoreId);
-            shipping.HasOne<City>()
+            shipping.HasOne(item => item.City)
                 .WithMany()
                 .HasForeignKey(item => item.CityId);
         });
 
         modelBuilder.Entity<City>()
-            .HasOne<Country>()
+            .HasOne(city => city.Country)
             .WithMany()
             .HasForeignKey(city => city.CountryId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<StoreDetails>()
-            .HasOne<Store>()
+            .HasOne(details => details.Store)
             .WithMany()
             .HasForeignKey(details => details.StoreId);
+
+        modelBuilder.Entity<SocialMedia>()
+            .HasOne(socialMedia => socialMedia.Store)
+            .WithMany()
+            .HasForeignKey(socialMedia => socialMedia.StoreId);
 
         modelBuilder.Entity<Category>()
             .HasIndex(category => category.Name)
