@@ -16,4 +16,14 @@ public class ApplicationRegistrationTests
         Assert.Same(services, returned);
         Assert.Contains(services, service => service.ServiceType == typeof(IAuthenticationService));
     }
+
+    [Fact]
+    public void AddApplication_registers_the_product_use_case()
+    {
+        var services = new ServiceCollection();
+
+        services.AddApplication();
+
+        Assert.Contains(services, service => service.ServiceType == typeof(IProductService));
+    }
 }

@@ -53,4 +53,47 @@ public class MapperTests
         Assert.Equal("refresh", dto.RefreshToken);
         Assert.Equal(expiry, dto.RefreshTokenExpiryTime);
     }
+
+    [Fact]
+    public void Product_maps_to_its_dto()
+    {
+        var product = new Product("T-Shirt", 199.99m);
+
+        var dto = Mapper.ToProductDto(product);
+
+        Assert.Equal(product.Id, dto.Id);
+        Assert.Equal("T-Shirt", dto.Name);
+        Assert.Equal(199.99m, dto.Price);
+    }
+
+    [Fact]
+    public void Product_list_maps_every_item()
+    {
+        var products = new List<Product> { new Product("T-Shirt", 199.99m), new Product("Hoodie", 349.00m) };
+
+        var dtos = Mapper.ToProductDtos(products);
+
+        Assert.Equal(2, dtos.Count);
+        Assert.Equal("T-Shirt", dtos[0].Name);
+        Assert.Equal("Hoodie", dtos[1].Name);
+    }
+
+    [Fact]
+    public void Product_details_map_their_images()
+    {
+        var product = new Product("T-Shirt", 199.99m);
+        var images = new List<ProductImg>
+        {
+            new ProductImg("https://cdn.example.com/one.png", product.Id),
+            new ProductImg("https://cdn.example.com/two.png", product.Id)
+        };
+
+        var dto = Mapper.ToProductDetailsDto(product, images);
+
+        Assert.Equal(product.Id, dto.Id);
+        Assert.Equal("T-Shirt", dto.Name);
+        Assert.Equal(2, dto.Images.Count);
+        Assert.Equal("https://cdn.example.com/one.png", dto.Images[0].ImgLink);
+        Assert.Equal(images[0].UploadAt, dto.Images[0].UploadAt);
+    }
 }
