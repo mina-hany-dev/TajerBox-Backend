@@ -14,6 +14,12 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<Seller> Sellers => Set<Seller>();
 
+    public DbSet<Admin> Admins => Set<Admin>();
+
+    public DbSet<Store> Stores => Set<Store>();
+
+    public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -21,6 +27,7 @@ public class TajerBoxDbContext : DbContext
         modelBuilder.Entity<User>()
             .HasDiscriminator<string>("Discriminator")
             .HasValue<User>("User")
-            .HasValue<Seller>("Seller");
+            .HasValue<Seller>("Seller")
+            .HasValue<Admin>("Admin");
     }
 }
