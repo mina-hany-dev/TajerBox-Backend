@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TajerBox.Application.Authentication;
 using TajerBox.Application.Categories;
 using TajerBox.Application.Interfaces;
+using TajerBox.Application.Products;
 
 namespace TajerBox.Application;
 
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IProductService, ProductService>();
 
         return services;
     }
