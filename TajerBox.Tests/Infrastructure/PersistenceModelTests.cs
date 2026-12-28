@@ -35,4 +35,16 @@ public class PersistenceModelTests
         Assert.NotNull(sellerType.FindProperty("Discriminator"));
         Assert.NotNull(adminType.FindProperty("Discriminator"));
     }
+
+    [Fact]
+    public void Deleting_a_country_cascades_to_its_cities()
+    {
+        using var context = CreateContext();
+
+        var cityType = context.Model.FindEntityType(typeof(City));
+        var foreignKey = Assert.Single(cityType!.GetForeignKeys());
+
+        Assert.Equal(typeof(Country), foreignKey.PrincipalEntityType.ClrType);
+        Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
+    }
 }
