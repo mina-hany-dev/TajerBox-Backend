@@ -17,4 +17,6 @@ public class Cart : BaseEntity
     public DateTime CreatedAt { get; private set; }
 
     public DateTime? LastUpdate { get; private set; }
+
+    public User? User { get; private set; }
 }

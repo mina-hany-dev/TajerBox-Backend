@@ -17,4 +17,6 @@ public class SocialMedia : BaseEntity
     public SocialMediaType Type { get; private set; }
 
     public int StoreId { get; private set; }
+
+    public Store? Store { get; private set; }
 }

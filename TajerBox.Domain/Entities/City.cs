@@ -15,4 +15,6 @@ public class City : BaseEntity
     public string Name { get; private set; } = null!;
 
     public int CountryId { get; private set; }
+
+    public Country? Country { get; private set; }
 }

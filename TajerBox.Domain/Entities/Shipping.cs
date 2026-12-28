@@ -21,4 +21,8 @@ public class Shipping : BaseEntity
     public decimal Price { get; private set; }
 
     public int StoreId { get; private set; }
+
+    public City? City { get; private set; }
+
+    public Store? Store { get; private set; }
 }

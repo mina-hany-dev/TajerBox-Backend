@@ -18,4 +18,6 @@ public class Product : BaseEntity
     public decimal Price { get; private set; }
 
     public int StoreId { get; private set; }
+
+    public Store? Store { get; private set; }
 }

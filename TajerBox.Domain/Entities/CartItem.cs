@@ -21,4 +21,8 @@ public class CartItem : BaseEntity
     public int Quantity { get; private set; }
 
     public DateTime AddedAt { get; private set; }
+
+    public Cart? Cart { get; private set; }
+
+    public Product? Product { get; private set; }
 }

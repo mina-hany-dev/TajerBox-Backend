@@ -17,4 +17,6 @@ public class StoreDetails : BaseEntity
     public OrderType OrderType { get; private set; }
 
     public int StoreId { get; private set; }
+
+    public Store? Store { get; private set; }
 }

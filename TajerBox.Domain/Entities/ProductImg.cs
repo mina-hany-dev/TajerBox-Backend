@@ -18,4 +18,6 @@ public class ProductImg : BaseEntity
     public int ProductId { get; private set; }
 
     public DateTime UploadAt { get; private set; }
+
+    public Product? Product { get; private set; }
 }

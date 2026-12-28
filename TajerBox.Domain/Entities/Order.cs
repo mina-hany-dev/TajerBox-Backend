@@ -26,4 +26,6 @@ public class Order : BaseEntity
     public DateTime CreatedAt { get; private set; }
 
     public PaymentMethod PaymentMethod { get; private set; }
+
+    public Cart? Cart { get; private set; }
 }
