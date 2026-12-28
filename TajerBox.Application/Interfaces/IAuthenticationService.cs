@@ -1,11 +1,11 @@
-using TajerBox.Application.Authentication;
+using TajerBox.Application.DTO.Auth;
 using TajerBox.Domain.Enums;
 
 namespace TajerBox.Application.Interfaces;
 
 public interface IAuthenticationService
 {
-    Task<RegisteredUser?> RegisterAsync(
+    Task<RegisteredUserDto?> RegisterAsync(
         string firstName,
         string email,
         string phoneNumber,
@@ -14,7 +14,7 @@ public interface IAuthenticationService
         string password,
         CancellationToken cancellationToken = default);
 
-    Task<TokenPair?> LoginAsync(string email, string password, CancellationToken cancellationToken = default);
+    Task<TokenPairDto?> LoginAsync(string identifier, string password, CancellationToken cancellationToken = default);
 
-    Task<TokenPair?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default);
+    Task<TokenPairDto?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default);
 }
