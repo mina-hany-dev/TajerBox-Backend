@@ -15,7 +15,8 @@ public class User : BaseEntity
         string phoneNumber,
         string country,
         Gender gender,
-        string hashPassword)
+        string hashPassword,
+        UserType userType)
         : this()
     {
         FirstName = firstName;
@@ -24,6 +25,7 @@ public class User : BaseEntity
         Country = country;
         Gender = gender;
         HashPassword = hashPassword;
+        UserType = userType;
         CreatedAt = DateTime.UtcNow;
     }
 
@@ -38,6 +40,8 @@ public class User : BaseEntity
     public string Country { get; private set; } = null!;
 
     public Gender Gender { get; private set; }
+
+    public UserType UserType { get; private set; }
 
     public string HashPassword { get; private set; } = null!;
 

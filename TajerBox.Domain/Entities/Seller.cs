@@ -15,7 +15,7 @@ public class Seller : User
         string country,
         Gender gender,
         string hashPassword)
-        : base(firstName, email, phoneNumber, country, gender, hashPassword)
+        : base(firstName, email, phoneNumber, country, gender, hashPassword, UserType.Seller)
     {
     }
 }
