@@ -49,6 +49,10 @@ public class User : BaseEntity
 
     public bool IsDeleted { get; private set; }
 
+    public string? RefreshToken { get; private set; }
+
+    public DateTime? RefreshTokenExpiryTime { get; private set; }
+
     public void RecordSignIn(DateTime at)
     {
         LastLogin = at;
@@ -63,5 +67,17 @@ public class User : BaseEntity
     {
         IsDeleted = true;
         LastUpdatedAt = at;
+    }
+
+    public void SetRefreshToken(string refreshToken, DateTime expiryTime)
+    {
+        RefreshToken = refreshToken;
+        RefreshTokenExpiryTime = expiryTime;
+    }
+
+    public void ClearRefreshToken()
+    {
+        RefreshToken = null;
+        RefreshTokenExpiryTime = null;
     }
 }
