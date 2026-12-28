@@ -5,12 +5,16 @@ namespace TajerBox.Tests.Domain;
 public class CartItemTests
 {
     [Fact]
-    public void CartItem_carries_only_its_identity_for_now()
+    public void CartItem_carries_its_columns()
     {
-        var properties = typeof(CartItem).GetProperties();
+        var before = DateTime.UtcNow.AddSeconds(-1);
 
-        var property = Assert.Single(properties);
-        Assert.Equal("Id", property.Name);
+        var cartItem = new CartItem(cartId: 4, productId: 9, quantity: 2);
+
+        Assert.Equal(4, cartItem.CartId);
+        Assert.Equal(9, cartItem.ProductId);
+        Assert.Equal(2, cartItem.Quantity);
+        Assert.InRange(cartItem.AddedAt, before, DateTime.UtcNow);
     }
 
     [Fact]
