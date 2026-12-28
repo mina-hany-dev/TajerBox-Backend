@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TajerBox.Application.Authentication;
+using TajerBox.Application.DTO.Auth;
 using TajerBox.Application.Interfaces;
-using TajerBox.Domain.Enums;
 
 namespace TajerBox.Api.Controllers;
 
@@ -19,8 +18,8 @@ public class AuthenticationController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<ActionResult<RegisteredUser>> Register(
-        RegisterRequest request,
+    public async Task<ActionResult<RegisteredUserDto>> Register(
+        RegisterRequestDto request,
         CancellationToken cancellationToken)
     {
         var user = await _authenticationService.RegisterAsync(
@@ -42,11 +41,11 @@ public class AuthenticationController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<ActionResult<TokenPair>> Login(
-        LoginRequest request,
+    public async Task<ActionResult<TokenPairDto>> Login(
+        LoginRequestDto request,
         CancellationToken cancellationToken)
     {
-        var tokens = await _authenticationService.LoginAsync(request.Email, request.Password, cancellationToken);
+        var tokens = await _authenticationService.LoginAsync(request.Identifier, request.Password, cancellationToken);
 
         if (tokens is null)
         {
@@ -58,8 +57,8 @@ public class AuthenticationController : ControllerBase
 
     [HttpPost("refresh")]
     [AllowAnonymous]
-    public async Task<ActionResult<TokenPair>> Refresh(
-        RefreshTokenRequest request,
+    public async Task<ActionResult<TokenPairDto>> Refresh(
+        RefreshTokenRequestDto request,
         CancellationToken cancellationToken)
     {
         var tokens = await _authenticationService.RefreshAsync(request.RefreshToken, cancellationToken);
@@ -71,31 +70,4 @@ public class AuthenticationController : ControllerBase
 
         return Ok(tokens);
     }
-}
-
-public class RegisterRequest
-{
-    public string FirstName { get; set; } = string.Empty;
-
-    public string Email { get; set; } = string.Empty;
-
-    public string PhoneNumber { get; set; } = string.Empty;
-
-    public string Country { get; set; } = string.Empty;
-
-    public Gender Gender { get; set; }
-
-    public string Password { get; set; } = string.Empty;
-}
-
-public class LoginRequest
-{
-    public string Email { get; set; } = string.Empty;
-
-    public string Password { get; set; } = string.Empty;
-}
-
-public class RefreshTokenRequest
-{
-    public string RefreshToken { get; set; } = string.Empty;
 }
