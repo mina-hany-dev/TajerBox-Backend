@@ -47,7 +47,8 @@ public class AuthenticationService : IAuthenticationService
             phoneNumber,
             country,
             gender,
-            _passwordHasher.Hash(password));
+            _passwordHasher.Hash(password),
+            UserType.User);
 
         await _users.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
