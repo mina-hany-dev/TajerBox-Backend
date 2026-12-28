@@ -32,7 +32,8 @@ public class JwtTokenServiceTests
             phoneNumber: "+201000000000",
             country: "Egypt",
             gender: Gender.Male,
-            hashPassword: "hashed");
+            hashPassword: "hashed",
+            userType: UserType.User);
     }
 
     [Fact]
@@ -47,6 +48,7 @@ public class JwtTokenServiceTests
         Assert.Equal("TajerBox", parsed.Issuer);
         Assert.Equal("TajerBox", parsed.Audiences.Single());
         Assert.Contains(parsed.Claims, claim => claim.Type == "sub" && claim.Value == user.PublicId.ToString());
+        Assert.Contains(parsed.Claims, claim => claim.Type == "userType" && claim.Value == "User");
         Assert.Contains(parsed.Claims, claim => claim.Type == "email" && claim.Value == user.Email);
         Assert.InRange(parsed.ValidTo, before.AddMinutes(14), DateTime.UtcNow.AddMinutes(16));
     }
