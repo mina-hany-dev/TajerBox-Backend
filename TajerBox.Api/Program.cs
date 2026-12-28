@@ -35,6 +35,8 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+
+    options.AddPolicy("SellerOnly", policy => policy.RequireClaim("userType", "Seller"));
 });
 
 builder.Services.AddCors(options =>
