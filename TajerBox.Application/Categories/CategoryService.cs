@@ -39,4 +39,11 @@ public class CategoryService : ICategoryService
 
         return new CreateCategoryResult(CreateCategoryStatus.Created, new CategoryDto(category));
     }
+
+    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var categories = await _categories.ListAsync(cancellationToken);
+
+        return categories.Select(category => new CategoryDto(category)).ToList();
+    }
 }
