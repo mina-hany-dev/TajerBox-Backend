@@ -8,19 +8,19 @@ public class Store : BaseEntity
 
     public Store(
         string name,
-        string category,
+        int categoryId,
         int sellerId,
         string description)
     {
         Name = name;
-        Category = category;
+        CategoryId = categoryId;
         SellerId = sellerId;
         Description = description;
     }
 
     public string Name { get; private set; } = null!;
 
-    public string Category { get; private set; } = null!;
+    public int CategoryId { get; private set; }
 
     public int SellerId { get; private set; }
 
