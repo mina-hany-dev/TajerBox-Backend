@@ -8,6 +8,7 @@ public interface IProductService
     Task<CreateProductResult> CreateAsync(
         string name,
         decimal price,
+        int storeId,
         IReadOnlyList<string> imageLinks,
         CancellationToken cancellationToken = default);
 
