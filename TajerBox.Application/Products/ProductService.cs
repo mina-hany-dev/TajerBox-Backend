@@ -27,6 +27,7 @@ public class ProductService : IProductService
     public async Task<CreateProductResult> CreateAsync(
         string name,
         decimal price,
+        int storeId,
         IReadOnlyList<string> imageLinks,
         CancellationToken cancellationToken = default)
     {
@@ -35,6 +36,11 @@ public class ProductService : IProductService
         if (trimmedName.Length == 0)
         {
             return new CreateProductResult(CreateProductStatus.InvalidName, null);
+        }
+
+        if (price <= 0)
+        {
+            return new CreateProductResult(CreateProductStatus.InvalidPrice, null);
         }
 
         var links = imageLinks ?? Array.Empty<string>();
@@ -58,7 +64,7 @@ public class ProductService : IProductService
             trimmedLinks.Add(trimmedLink);
         }
 
-        var product = new Product(trimmedName, price);
+        var product = new Product(trimmedName, price, storeId);
 
         await _products.AddAsync(product, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

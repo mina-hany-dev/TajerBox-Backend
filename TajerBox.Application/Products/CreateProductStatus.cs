@@ -4,6 +4,7 @@ public enum CreateProductStatus
 {
     Created,
     InvalidName,
+    InvalidPrice,
     TooManyImages,
     InvalidImageLink
 }
