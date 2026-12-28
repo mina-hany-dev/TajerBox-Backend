@@ -16,6 +16,7 @@ public class AdminTests
             gender: Gender.Male,
             hashPassword: "hashed");
 
+        Assert.Equal(UserType.Admin, admin.UserType);
         Assert.IsAssignableFrom<User>(admin);
         Assert.Equal("Mina", admin.FirstName);
         Assert.Equal(Gender.Male, admin.Gender);

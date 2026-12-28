@@ -16,6 +16,7 @@ public class SellerTests
             gender: Gender.Male,
             hashPassword: "hashed");
 
+        Assert.Equal(UserType.Seller, seller.UserType);
         Assert.IsAssignableFrom<User>(seller);
         Assert.Equal("Mina", seller.FirstName);
         Assert.Equal(Gender.Male, seller.Gender);

@@ -13,7 +13,8 @@ public class UserTests
             phoneNumber: "+201000000000",
             country: "Egypt",
             gender: Gender.Male,
-            hashPassword: "hashed");
+            hashPassword: "hashed",
+            userType: UserType.User);
     }
 
     [Fact]
@@ -30,6 +31,7 @@ public class UserTests
         Assert.Equal(Gender.Male, user.Gender);
         Assert.Equal("hashed", user.HashPassword);
         Assert.InRange(user.CreatedAt, before, DateTime.UtcNow);
+        Assert.Equal(UserType.User, user.UserType);
         Assert.IsAssignableFrom<BaseEntity>(user);
     }
 
