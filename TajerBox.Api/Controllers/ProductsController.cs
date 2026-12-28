@@ -19,6 +19,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "SellerOnly")]
     public async Task<ActionResult<ProductDetailsDto>> Create(
         CreateProductRequestDto request,
         CancellationToken cancellationToken)
@@ -26,10 +27,16 @@ public class ProductsController : ControllerBase
         var result = await _productService.CreateAsync(
             request.Name,
             request.Price,
+            request.StoreId,
             request.Images,
             cancellationToken);
 
         if (result.Status == CreateProductStatus.InvalidName)
+        {
+            return BadRequest();
+        }
+
+        if (result.Status == CreateProductStatus.InvalidPrice)
         {
             return BadRequest();
         }
