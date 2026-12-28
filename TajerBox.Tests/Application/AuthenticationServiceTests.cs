@@ -25,7 +25,8 @@ public class AuthenticationServiceTests
             phoneNumber: phoneNumber,
             country: "Egypt",
             gender: Gender.Male,
-            hashPassword: _hasher.Hash(password));
+            hashPassword: _hasher.Hash(password),
+            userType: UserType.User);
     }
 
     private Task<RegisteredUserDto?> RegisterAsync(AuthenticationService service, string email, string password)
@@ -47,6 +48,7 @@ public class AuthenticationServiceTests
 
         var stored = Assert.Single(users.Users);
         Assert.NotEqual("Str0ngPassword!", stored.HashPassword);
+        Assert.Equal(UserType.User, stored.UserType);
         Assert.True(_hasher.Verify("Str0ngPassword!", stored.HashPassword));
     }
 
