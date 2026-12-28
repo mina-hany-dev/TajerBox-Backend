@@ -6,12 +6,15 @@ public class Shipping : BaseEntity
     {
     }
 
-    public Shipping(string cityName, decimal price, int storeId)
+    public Shipping(int cityId, string cityName, decimal price, int storeId)
     {
+        CityId = cityId;
         CityName = cityName;
         Price = price;
         StoreId = storeId;
     }
+
+    public int CityId { get; private set; }
 
     public string CityName { get; private set; } = null!;
 
