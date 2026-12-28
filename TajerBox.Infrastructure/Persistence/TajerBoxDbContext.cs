@@ -28,6 +28,10 @@ public class TajerBoxDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Category>()
+            .HasIndex(category => category.Name)
+            .IsUnique();
+
         modelBuilder.Entity<User>()
             .HasDiscriminator<string>("Discriminator")
             .HasValue<User>("User")
