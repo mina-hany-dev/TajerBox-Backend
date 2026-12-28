@@ -16,6 +16,8 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<Admin> Admins => Set<Admin>();
 
+    public DbSet<Category> Categories => Set<Category>();
+
     public DbSet<Store> Stores => Set<Store>();
 
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
