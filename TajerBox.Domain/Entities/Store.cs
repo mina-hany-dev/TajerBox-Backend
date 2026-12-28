@@ -10,12 +10,14 @@ public class Store : BaseEntity
         string name,
         int categoryId,
         int sellerId,
-        string description)
+        string description,
+        string? logo)
     {
         Name = name;
         CategoryId = categoryId;
         SellerId = sellerId;
         Description = description;
+        Logo = logo;
     }
 
     public string Name { get; private set; } = null!;
@@ -25,4 +27,6 @@ public class Store : BaseEntity
     public int SellerId { get; private set; }
 
     public string Description { get; private set; } = null!;
+
+    public string? Logo { get; private set; }
 }
