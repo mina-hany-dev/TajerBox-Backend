@@ -9,12 +9,12 @@ public class StoreTests
     {
         var store = new Store(
             name: "Mina Store",
-            category: "Fashion",
+            categoryId: 4,
             sellerId: 7,
             description: "Clothes and shoes");
 
         Assert.Equal("Mina Store", store.Name);
-        Assert.Equal("Fashion", store.Category);
+        Assert.Equal(4, store.CategoryId);
         Assert.Equal(7, store.SellerId);
         Assert.Equal("Clothes and shoes", store.Description);
     }
