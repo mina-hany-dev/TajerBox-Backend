@@ -36,6 +36,12 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<CartItem> CartItems => Set<CartItem>();
 
+    public DbSet<Country> Countries => Set<Country>();
+
+    public DbSet<City> Cities => Set<City>();
+
+    public DbSet<StoreDetails> StoreDetails => Set<StoreDetails>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -48,14 +54,29 @@ public class TajerBoxDbContext : DbContext
                 .HasForeignKey(item => item.CartId);
         });
 
+        modelBuilder.Entity<CartItem>(cartItem =>
+        {
+            cartItem.HasOne<Cart>()
+                .WithMany()
+                .HasForeignKey(item => item.CartId);
+
+            cartItem.HasOne<Product>()
+                .WithMany()
+                .HasForeignKey(item => item.ProductId);
+        });
+
         modelBuilder.Entity<Cart>()
             .HasOne<User>()
             .WithMany()
             .HasForeignKey(cart => cart.UserId);
 
-        modelBuilder.Entity<Product>()
-            .Property(product => product.Price)
-            .HasPrecision(18, 2);
+        modelBuilder.Entity<Product>(product =>
+        {
+            product.Property(item => item.Price).HasPrecision(18, 2);
+            product.HasOne<Store>()
+                .WithMany()
+                .HasForeignKey(item => item.StoreId);
+        });
 
         modelBuilder.Entity<ProductImg>()
             .HasOne<Product>()
@@ -68,7 +89,20 @@ public class TajerBoxDbContext : DbContext
             shipping.HasOne<Store>()
                 .WithMany()
                 .HasForeignKey(item => item.StoreId);
+            shipping.HasOne<City>()
+                .WithMany()
+                .HasForeignKey(item => item.CityId);
         });
+
+        modelBuilder.Entity<City>()
+            .HasOne<Country>()
+            .WithMany()
+            .HasForeignKey(city => city.CountryId);
+
+        modelBuilder.Entity<StoreDetails>()
+            .HasOne<Store>()
+            .WithMany()
+            .HasForeignKey(details => details.StoreId);
 
         modelBuilder.Entity<Category>()
             .HasIndex(category => category.Name)
