@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TajerBox.Application.Authentication;
 using TajerBox.Application.Interfaces;
+using TajerBox.Domain.Enums;
 
 namespace TajerBox.Api.Controllers;
 
@@ -16,13 +17,36 @@ public class AuthenticationController : ControllerBase
         _authenticationService = authenticationService;
     }
 
-    [HttpPost("token")]
+    [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<ActionResult<TokenPair>> IssueTokens(
-        IssueTokensRequest request,
+    public async Task<ActionResult<RegisteredUser>> Register(
+        RegisterRequest request,
         CancellationToken cancellationToken)
     {
-        var tokens = await _authenticationService.IssueTokensAsync(request.Email, cancellationToken);
+        var user = await _authenticationService.RegisterAsync(
+            request.FirstName,
+            request.Email,
+            request.PhoneNumber,
+            request.Country,
+            request.Gender,
+            request.Password,
+            cancellationToken);
+
+        if (user is null)
+        {
+            return Conflict();
+        }
+
+        return StatusCode(StatusCodes.Status201Created, user);
+    }
+
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<TokenPair>> Login(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var tokens = await _authenticationService.LoginAsync(request.Email, request.Password, cancellationToken);
 
         if (tokens is null)
         {
@@ -49,9 +73,26 @@ public class AuthenticationController : ControllerBase
     }
 }
 
-public class IssueTokensRequest
+public class RegisterRequest
+{
+    public string FirstName { get; set; } = string.Empty;
+
+    public string Email { get; set; } = string.Empty;
+
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    public string Country { get; set; } = string.Empty;
+
+    public Gender Gender { get; set; }
+
+    public string Password { get; set; } = string.Empty;
+}
+
+public class LoginRequest
 {
     public string Email { get; set; } = string.Empty;
+
+    public string Password { get; set; } = string.Empty;
 }
 
 public class RefreshTokenRequest
