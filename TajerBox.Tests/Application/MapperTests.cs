@@ -96,4 +96,27 @@ public class MapperTests
         Assert.Equal("https://cdn.example.com/one.png", dto.Images[0].ImgLink);
         Assert.Equal(images[0].UploadAt, dto.Images[0].UploadAt);
     }
+
+    [Fact]
+    public void Country_maps_to_its_dto()
+    {
+        var country = new Country("Egypt");
+
+        var dto = Mapper.ToCountryDto(country);
+
+        Assert.Equal(country.Id, dto.Id);
+        Assert.Equal("Egypt", dto.Name);
+    }
+
+    [Fact]
+    public void City_maps_to_its_dto()
+    {
+        var city = new City("Cairo", 3);
+
+        var dto = Mapper.ToCityDto(city);
+
+        Assert.Equal(city.Id, dto.Id);
+        Assert.Equal("Cairo", dto.Name);
+        Assert.Equal(3, dto.CountryId);
+    }
 }

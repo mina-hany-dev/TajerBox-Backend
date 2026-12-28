@@ -26,4 +26,15 @@ public class ApplicationRegistrationTests
 
         Assert.Contains(services, service => service.ServiceType == typeof(IProductService));
     }
+
+    [Fact]
+    public void AddApplication_registers_the_country_and_city_use_cases()
+    {
+        var services = new ServiceCollection();
+
+        services.AddApplication();
+
+        Assert.Contains(services, service => service.ServiceType == typeof(ICountryService));
+        Assert.Contains(services, service => service.ServiceType == typeof(ICityService));
+    }
 }
