@@ -24,9 +24,19 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<SocialMedia> SocialMedia => Set<SocialMedia>();
 
+    public DbSet<Shipping> Shipping => Set<Shipping>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Shipping>(shipping =>
+        {
+            shipping.Property(item => item.Price).HasPrecision(18, 2);
+            shipping.HasOne<Store>()
+                .WithMany()
+                .HasForeignKey(item => item.StoreId);
+        });
 
         modelBuilder.Entity<Category>()
             .HasIndex(category => category.Name)
