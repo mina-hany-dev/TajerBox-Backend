@@ -1,3 +1,4 @@
+using TajerBox.Application.Mapping;
 using TajerBox.Application.DTO.Auth;
 using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
@@ -53,7 +54,7 @@ public class AuthenticationService : IAuthenticationService
         await _users.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new RegisteredUserDto(user);
+        return Mapper.ToRegisteredUserDto(user);
     }
 
     public async Task<TokenPairDto?> LoginAsync(
@@ -115,6 +116,6 @@ public class AuthenticationService : IAuthenticationService
         _users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new TokenPairDto(accessToken, refreshToken, expiryTime);
+        return Mapper.ToTokenPairDto(accessToken, refreshToken, expiryTime);
     }
 }
