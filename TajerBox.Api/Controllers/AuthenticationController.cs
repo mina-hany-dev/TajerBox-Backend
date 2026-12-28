@@ -56,7 +56,7 @@ public class AuthenticationController : ControllerBase
     }
 
     [HttpPost("refresh")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<ActionResult<TokenPairDto>> Refresh(
         RefreshTokenRequestDto request,
         CancellationToken cancellationToken)

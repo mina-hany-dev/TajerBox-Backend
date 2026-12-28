@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TajerBox.Application.Categories;
 using TajerBox.Application.DTO.Category;
@@ -7,6 +8,7 @@ namespace TajerBox.Api.Controllers;
 
 [ApiController]
 [Route("api/categories")]
+[Authorize]
 public class CategoriesController : ControllerBase
 {
     private readonly ICategoryService _categoryService;
