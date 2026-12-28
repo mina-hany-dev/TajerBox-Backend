@@ -19,7 +19,6 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<CategoryDto>> Create(
         CreateCategoryRequestDto request,
         CancellationToken cancellationToken)
