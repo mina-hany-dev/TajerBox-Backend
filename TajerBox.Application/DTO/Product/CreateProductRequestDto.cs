@@ -6,5 +6,7 @@ public class CreateProductRequestDto
 
     public decimal Price { get; set; }
 
+    public int StoreId { get; set; }
+
     public List<string> Images { get; set; } = new();
 }
