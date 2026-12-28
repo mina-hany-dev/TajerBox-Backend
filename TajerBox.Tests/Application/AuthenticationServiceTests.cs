@@ -1,4 +1,5 @@
 using TajerBox.Application.Authentication;
+using TajerBox.Application.DTO.Auth;
 using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
 using TajerBox.Domain.Enums;
@@ -16,20 +17,20 @@ public class AuthenticationServiceTests
         return new AuthenticationService(users, _hasher, tokens, new FakeUnitOfWork());
     }
 
-    private User CreateStoredUser(string email, string password)
+    private User CreateStoredUser(string email, string phoneNumber, string password)
     {
         return new User(
             firstName: "Mina",
             email: email,
-            phoneNumber: "+201000000000",
+            phoneNumber: phoneNumber,
             country: "Egypt",
             gender: Gender.Male,
             hashPassword: _hasher.Hash(password));
     }
 
-    private Task<RegisteredUser?> RegisterAsync(AuthenticationService service, string email, string password)
+    private Task<RegisteredUserDto?> RegisterAsync(AuthenticationService service, string email, string password)
     {
-        return service.RegisterAsync("Mina", email, "+201000000000", "Egypt", Gender.Male, password);
+        return service.RegisterAsync("Mina", email, "+201024704847", "Egypt", Gender.Male, password);
     }
 
     [Fact]
@@ -63,9 +64,9 @@ public class AuthenticationServiceTests
     }
 
     [Fact]
-    public async Task Login_with_the_right_password_returns_tokens_and_records_the_sign_in()
+    public async Task Login_by_email_returns_tokens_and_records_the_sign_in()
     {
-        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
+        var user = CreateStoredUser("mina@example.com", "+201024704847", "Str0ngPassword!");
         var users = new FakeUserRepository(user);
 
         var tokens = await CreateService(users, new FakeTokenService())
@@ -77,34 +78,45 @@ public class AuthenticationServiceTests
     }
 
     [Fact]
-    public async Task Login_with_a_wrong_password_returns_nothing_and_issues_no_token()
+    public async Task Login_by_phone_accepts_the_formats_people_type()
     {
-        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
+        var user = CreateStoredUser("mina@example.com", "+201024704847", "Str0ngPassword!");
         var users = new FakeUserRepository(user);
+        var service = CreateService(users, new FakeTokenService());
 
-        var tokens = await CreateService(users, new FakeTokenService())
-            .LoginAsync("mina@example.com", "wrong-password");
+        Assert.NotNull(await service.LoginAsync("01024704847", "Str0ngPassword!"));
+        Assert.NotNull(await service.LoginAsync("+20 102 470 4847", "Str0ngPassword!"));
+        Assert.NotNull(await service.LoginAsync("1024704847", "Str0ngPassword!"));
+    }
 
-        Assert.Null(tokens);
+    [Fact]
+    public async Task Login_with_a_wrong_password_returns_nothing_for_an_email_or_a_phone()
+    {
+        var user = CreateStoredUser("mina@example.com", "+201024704847", "Str0ngPassword!");
+        var users = new FakeUserRepository(user);
+        var service = CreateService(users, new FakeTokenService());
+
+        Assert.Null(await service.LoginAsync("mina@example.com", "wrong-password"));
+        Assert.Null(await service.LoginAsync("01024704847", "wrong-password"));
         Assert.Null(user.RefreshToken);
         Assert.Null(user.LastLogin);
     }
 
     [Fact]
-    public async Task Login_with_an_unknown_email_returns_nothing()
+    public async Task Login_with_an_unknown_identifier_returns_nothing()
     {
         var users = new FakeUserRepository();
 
-        var tokens = await CreateService(users, new FakeTokenService())
-            .LoginAsync("nobody@example.com", "Str0ngPassword!");
+        var service = CreateService(users, new FakeTokenService());
 
-        Assert.Null(tokens);
+        Assert.Null(await service.LoginAsync("nobody@example.com", "Str0ngPassword!"));
+        Assert.Null(await service.LoginAsync("01000000000", "Str0ngPassword!"));
     }
 
     [Fact]
     public async Task Refreshing_rotates_the_refresh_token()
     {
-        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
+        var user = CreateStoredUser("mina@example.com", "+201024704847", "Str0ngPassword!");
         var users = new FakeUserRepository(user);
         var service = CreateService(users, new FakeTokenService());
 
@@ -117,25 +129,15 @@ public class AuthenticationServiceTests
     }
 
     [Fact]
-    public async Task Refreshing_with_an_expired_token_returns_nothing()
+    public async Task Refreshing_with_an_expired_or_unknown_token_returns_nothing()
     {
-        var user = CreateStoredUser("mina@example.com", "Str0ngPassword!");
+        var user = CreateStoredUser("mina@example.com", "+201024704847", "Str0ngPassword!");
         user.SetRefreshToken("expired-token", DateTime.UtcNow.AddMinutes(-1));
         var users = new FakeUserRepository(user);
+        var service = CreateService(users, new FakeTokenService());
 
-        var tokens = await CreateService(users, new FakeTokenService()).RefreshAsync("expired-token");
-
-        Assert.Null(tokens);
-    }
-
-    [Fact]
-    public async Task Refreshing_with_an_unknown_token_returns_nothing()
-    {
-        var users = new FakeUserRepository();
-
-        var tokens = await CreateService(users, new FakeTokenService()).RefreshAsync("not-a-token");
-
-        Assert.Null(tokens);
+        Assert.Null(await service.RefreshAsync("expired-token"));
+        Assert.Null(await service.RefreshAsync("not-a-token"));
     }
 
     private class FakeTokenService : ITokenService
@@ -173,6 +175,12 @@ public class AuthenticationServiceTests
         public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             return Task.FromResult(_users.FirstOrDefault(user => user.Email == email));
+        }
+
+        public Task<User?> GetByPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(_users.FirstOrDefault(
+                user => PhoneNumberNormalizer.Normalize(user.PhoneNumber) == phoneNumber));
         }
 
         public Task<User?> GetByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
