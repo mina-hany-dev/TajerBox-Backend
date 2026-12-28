@@ -1,5 +1,7 @@
 using TajerBox.Application.DTO.Auth;
 using TajerBox.Application.DTO.Category;
+using TajerBox.Application.DTO.City;
+using TajerBox.Application.DTO.Country;
 using TajerBox.Application.DTO.Product;
 using TajerBox.Domain.Entities;
 
@@ -61,6 +63,25 @@ public static class Mapper
     public static IReadOnlyList<ProductImgDto> ToProductImgDtos(IReadOnlyList<ProductImg> images)
     {
         return images.Select(ToProductImgDto).ToList();
+    }
+
+    public static CountryDto ToCountryDto(Country country)
+    {
+        return new CountryDto
+        {
+            Id = country.Id,
+            Name = country.Name
+        };
+    }
+
+    public static CityDto ToCityDto(City city)
+    {
+        return new CityDto
+        {
+            Id = city.Id,
+            Name = city.Name,
+            CountryId = city.CountryId
+        };
     }
 
     public static RegisteredUserDto ToRegisteredUserDto(User user)
