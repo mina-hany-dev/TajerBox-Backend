@@ -1,5 +1,6 @@
 using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
+using TajerBox.Domain.Enums;
 using TajerBox.Domain.Interfaces;
 
 namespace TajerBox.Application.Authentication;
@@ -7,20 +8,53 @@ namespace TajerBox.Application.Authentication;
 public class AuthenticationService : IAuthenticationService
 {
     private readonly IUserRepository _users;
+    private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _unitOfWork;
 
     public AuthenticationService(
         IUserRepository users,
+        IPasswordHasher passwordHasher,
         ITokenService tokenService,
         IUnitOfWork unitOfWork)
     {
         _users = users;
+        _passwordHasher = passwordHasher;
         _tokenService = tokenService;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<TokenPair?> IssueTokensAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<RegisteredUser?> RegisterAsync(
+        string firstName,
+        string email,
+        string phoneNumber,
+        string country,
+        Gender gender,
+        string password,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await _users.GetByEmailAsync(email, cancellationToken);
+
+        if (existing is not null)
+        {
+            return null;
+        }
+
+        var user = new User(
+            firstName,
+            email,
+            phoneNumber,
+            country,
+            gender,
+            _passwordHasher.Hash(password));
+
+        await _users.AddAsync(user, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return new RegisteredUser(user);
+    }
+
+    public async Task<TokenPair?> LoginAsync(string email, string password, CancellationToken cancellationToken = default)
     {
         var user = await _users.GetByEmailAsync(email, cancellationToken);
 
@@ -28,6 +62,13 @@ public class AuthenticationService : IAuthenticationService
         {
             return null;
         }
+
+        if (!_passwordHasher.Verify(password, user.HashPassword))
+        {
+            return null;
+        }
+
+        user.RecordSignIn(DateTime.UtcNow);
 
         return await IssueAndStoreAsync(user, cancellationToken);
     }
