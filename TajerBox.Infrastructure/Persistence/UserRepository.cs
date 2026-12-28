@@ -19,6 +19,19 @@ public class UserRepository : Repository<User>, IUserRepository
         return _context.Users.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
     }
 
+    public Task<User?> GetByPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
+    {
+        return _context.Users.FirstOrDefaultAsync(
+            user => user.PhoneNumber
+                .Replace(" ", string.Empty)
+                .Replace("-", string.Empty)
+                .Replace("(", string.Empty)
+                .Replace(")", string.Empty)
+                .Replace("+", string.Empty)
+                .EndsWith(phoneNumber),
+            cancellationToken);
+    }
+
     public Task<User?> GetByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
     {
         return _context.Users.FirstOrDefaultAsync(user => user.RefreshToken == refreshToken, cancellationToken);
