@@ -9,7 +9,7 @@ namespace TajerBox.Tests.Application;
 
 public class AuthenticationServiceTests
 {
-    private readonly Pbkdf2PasswordHasher _hasher = new Pbkdf2PasswordHasher();
+    private readonly BCryptPasswordHasher _hasher = new BCryptPasswordHasher();
 
     private AuthenticationService CreateService(FakeUserRepository users, FakeTokenService tokens)
     {
