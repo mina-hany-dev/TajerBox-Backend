@@ -1,3 +1,4 @@
+using TajerBox.Application.Mapping;
 using TajerBox.Application.DTO.Category;
 using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
@@ -37,13 +38,13 @@ public class CategoryService : ICategoryService
         await _categories.AddAsync(category, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new CreateCategoryResult(CreateCategoryStatus.Created, new CategoryDto(category));
+        return new CreateCategoryResult(CreateCategoryStatus.Created, Mapper.ToCategoryDto(category));
     }
 
     public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var categories = await _categories.ListAsync(cancellationToken);
 
-        return categories.Select(category => new CategoryDto(category)).ToList();
+        return Mapper.ToCategoryDtos(categories);
     }
 }
