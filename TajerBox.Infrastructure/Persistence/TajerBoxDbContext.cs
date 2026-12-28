@@ -22,6 +22,8 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
 
+    public DbSet<SocialMedia> SocialMedia => Set<SocialMedia>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
