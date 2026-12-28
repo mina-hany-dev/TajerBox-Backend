@@ -11,11 +11,13 @@ public class StoreTests
             name: "Mina Store",
             categoryId: 4,
             sellerId: 7,
-            description: "Clothes and shoes");
+            description: "Clothes and shoes",
+            logo: null);
 
         Assert.Equal("Mina Store", store.Name);
         Assert.Equal(4, store.CategoryId);
         Assert.Equal(7, store.SellerId);
         Assert.Equal("Clothes and shoes", store.Description);
+        Assert.Null(store.Logo);
     }
 }
