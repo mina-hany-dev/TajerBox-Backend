@@ -1,3 +1,4 @@
+using TajerBox.Application.DTO.Auth;
 using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Entities;
 using TajerBox.Domain.Enums;
@@ -24,7 +25,7 @@ public class AuthenticationService : IAuthenticationService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<RegisteredUser?> RegisterAsync(
+    public async Task<RegisteredUserDto?> RegisterAsync(
         string firstName,
         string email,
         string phoneNumber,
@@ -51,12 +52,15 @@ public class AuthenticationService : IAuthenticationService
         await _users.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new RegisteredUser(user);
+        return new RegisteredUserDto(user);
     }
 
-    public async Task<TokenPair?> LoginAsync(string email, string password, CancellationToken cancellationToken = default)
+    public async Task<TokenPairDto?> LoginAsync(
+        string identifier,
+        string password,
+        CancellationToken cancellationToken = default)
     {
-        var user = await _users.GetByEmailAsync(email, cancellationToken);
+        var user = await FindByIdentifierAsync(identifier, cancellationToken);
 
         if (user is null || user.IsDeleted)
         {
@@ -73,7 +77,7 @@ public class AuthenticationService : IAuthenticationService
         return await IssueAndStoreAsync(user, cancellationToken);
     }
 
-    public async Task<TokenPair?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default)
+    public async Task<TokenPairDto?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default)
     {
         var user = await _users.GetByRefreshTokenAsync(refreshToken, cancellationToken);
 
@@ -90,7 +94,17 @@ public class AuthenticationService : IAuthenticationService
         return await IssueAndStoreAsync(user, cancellationToken);
     }
 
-    private async Task<TokenPair> IssueAndStoreAsync(User user, CancellationToken cancellationToken)
+    private Task<User?> FindByIdentifierAsync(string identifier, CancellationToken cancellationToken)
+    {
+        if (identifier.Contains('@'))
+        {
+            return _users.GetByEmailAsync(identifier, cancellationToken);
+        }
+
+        return _users.GetByPhoneNumberAsync(PhoneNumberNormalizer.Normalize(identifier), cancellationToken);
+    }
+
+    private async Task<TokenPairDto> IssueAndStoreAsync(User user, CancellationToken cancellationToken)
     {
         var accessToken = _tokenService.CreateAccessToken(user);
         var refreshToken = _tokenService.CreateRefreshToken();
@@ -100,6 +114,6 @@ public class AuthenticationService : IAuthenticationService
         _users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new TokenPair(accessToken, refreshToken, expiryTime);
+        return new TokenPairDto(accessToken, refreshToken, expiryTime);
     }
 }
