@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TajerBox.Application.Interfaces;
 using TajerBox.Domain.Interfaces;
+using TajerBox.Infrastructure.Authentication;
 using TajerBox.Infrastructure.Persistence;
 
 namespace TajerBox.Infrastructure;
@@ -23,6 +25,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
         return services;
