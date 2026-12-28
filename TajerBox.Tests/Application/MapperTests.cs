@@ -57,7 +57,7 @@ public class MapperTests
     [Fact]
     public void Product_maps_to_its_dto()
     {
-        var product = new Product("T-Shirt", 199.99m);
+        var product = new Product("T-Shirt", 199.99m, 6);
 
         var dto = Mapper.ToProductDto(product);
 
@@ -69,7 +69,7 @@ public class MapperTests
     [Fact]
     public void Product_list_maps_every_item()
     {
-        var products = new List<Product> { new Product("T-Shirt", 199.99m), new Product("Hoodie", 349.00m) };
+        var products = new List<Product> { new Product("T-Shirt", 199.99m, 6), new Product("Hoodie", 349.00m, 6) };
 
         var dtos = Mapper.ToProductDtos(products);
 
@@ -81,7 +81,7 @@ public class MapperTests
     [Fact]
     public void Product_details_map_their_images()
     {
-        var product = new Product("T-Shirt", 199.99m);
+        var product = new Product("T-Shirt", 199.99m, 6);
         var images = new List<ProductImg>
         {
             new ProductImg("https://cdn.example.com/one.png", product.Id),

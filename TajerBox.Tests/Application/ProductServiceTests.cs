@@ -22,6 +22,7 @@ public class ProductServiceTests
         var result = await CreateService(products, images).CreateAsync(
             "  T-Shirt  ",
             199.99m,
+            6,
             [" https://cdn.example.com/one.png ", "https://cdn.example.com/two.png"]);
 
         Assert.Equal(CreateProductStatus.Created, result.Status);
@@ -29,6 +30,7 @@ public class ProductServiceTests
         Assert.Equal("T-Shirt", result.Product!.Name);
         Assert.Equal(199.99m, result.Product.Price);
         Assert.Equal(2, result.Product.Images.Count);
+        Assert.Equal(6, products.Products[0].StoreId);
         Assert.Equal("https://cdn.example.com/one.png", result.Product.Images[0].ImgLink);
         Assert.Single(products.Products);
         Assert.Equal(2, images.Images.Count);
@@ -43,6 +45,7 @@ public class ProductServiceTests
         var result = await CreateService(products, images).CreateAsync(
             "T-Shirt",
             199.99m,
+            6,
             ["a.png", "b.png", "c.png", "d.png", "e.png", "f.png", "g.png"]);
 
         Assert.Equal(CreateProductStatus.Created, result.Status);
@@ -59,6 +62,7 @@ public class ProductServiceTests
         var result = await CreateService(products, images).CreateAsync(
             "T-Shirt",
             199.99m,
+            6,
             ["a.png", "b.png", "c.png", "d.png", "e.png", "f.png", "g.png", "h.png"]);
 
         Assert.Equal(CreateProductStatus.TooManyImages, result.Status);
@@ -73,10 +77,36 @@ public class ProductServiceTests
         var products = new FakeProductRepository();
         var images = new FakeProductImgRepository();
 
-        var result = await CreateService(products, images).CreateAsync("T-Shirt", 199.99m, []);
+        var result = await CreateService(products, images).CreateAsync("T-Shirt", 199.99m, 6, []);
 
         Assert.Equal(CreateProductStatus.Created, result.Status);
         Assert.Empty(result.Product!.Images);
+        Assert.Empty(images.Images);
+    }
+
+    [Fact]
+    public async Task A_price_of_zero_is_invalid()
+    {
+        var products = new FakeProductRepository();
+        var images = new FakeProductImgRepository();
+
+        var result = await CreateService(products, images).CreateAsync("T-Shirt", 0m, 6, ["a.png"]);
+
+        Assert.Equal(CreateProductStatus.InvalidPrice, result.Status);
+        Assert.Empty(products.Products);
+        Assert.Empty(images.Images);
+    }
+
+    [Fact]
+    public async Task A_negative_price_is_invalid()
+    {
+        var products = new FakeProductRepository();
+        var images = new FakeProductImgRepository();
+
+        var result = await CreateService(products, images).CreateAsync("T-Shirt", -5m, 6, ["a.png"]);
+
+        Assert.Equal(CreateProductStatus.InvalidPrice, result.Status);
+        Assert.Empty(products.Products);
         Assert.Empty(images.Images);
     }
 
@@ -86,7 +116,7 @@ public class ProductServiceTests
         var products = new FakeProductRepository();
         var images = new FakeProductImgRepository();
 
-        var result = await CreateService(products, images).CreateAsync("   ", 199.99m, ["a.png"]);
+        var result = await CreateService(products, images).CreateAsync("   ", 199.99m, 6, ["a.png"]);
 
         Assert.Equal(CreateProductStatus.InvalidName, result.Status);
         Assert.Empty(products.Products);
@@ -102,6 +132,7 @@ public class ProductServiceTests
         var result = await CreateService(products, images).CreateAsync(
             "T-Shirt",
             199.99m,
+            6,
             ["a.png", "   "]);
 
         Assert.Equal(CreateProductStatus.InvalidImageLink, result.Status);
@@ -112,7 +143,7 @@ public class ProductServiceTests
     [Fact]
     public async Task Getting_a_product_returns_it_with_its_images()
     {
-        var product = new Product("T-Shirt", 199.99m);
+        var product = new Product("T-Shirt", 199.99m, 6);
         var products = new FakeProductRepository(product);
         var images = new FakeProductImgRepository(
             new ProductImg("https://cdn.example.com/one.png", product.Id));
@@ -138,8 +169,8 @@ public class ProductServiceTests
     public async Task Listing_returns_every_product()
     {
         var products = new FakeProductRepository(
-            new Product("T-Shirt", 199.99m),
-            new Product("Hoodie", 349.00m));
+            new Product("T-Shirt", 199.99m, 6),
+            new Product("Hoodie", 349.00m, 6));
 
         var result = await CreateService(products, new FakeProductImgRepository()).GetAllAsync();
 
