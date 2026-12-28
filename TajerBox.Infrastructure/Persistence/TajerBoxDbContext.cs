@@ -97,7 +97,8 @@ public class TajerBoxDbContext : DbContext
         modelBuilder.Entity<City>()
             .HasOne<Country>()
             .WithMany()
-            .HasForeignKey(city => city.CountryId);
+            .HasForeignKey(city => city.CountryId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<StoreDetails>()
             .HasOne<Store>()
