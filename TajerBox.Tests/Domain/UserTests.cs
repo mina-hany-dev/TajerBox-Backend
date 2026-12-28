@@ -77,6 +77,30 @@ public class UserTests
     }
 
     [Fact]
+    public void SetRefreshToken_stores_the_token_and_its_expiry()
+    {
+        var user = CreateUser();
+        var at = new DateTime(2026, 12, 28, 2, 0, 0, DateTimeKind.Utc);
+
+        user.SetRefreshToken("refresh-token", at);
+
+        Assert.Equal("refresh-token", user.RefreshToken);
+        Assert.Equal(at, user.RefreshTokenExpiryTime);
+    }
+
+    [Fact]
+    public void ClearRefreshToken_removes_both_values()
+    {
+        var user = CreateUser();
+        user.SetRefreshToken("refresh-token", DateTime.UtcNow.AddDays(7));
+
+        user.ClearRefreshToken();
+
+        Assert.Null(user.RefreshToken);
+        Assert.Null(user.RefreshTokenExpiryTime);
+    }
+
+    [Fact]
     public void Delete_retires_the_user_without_removing_the_row()
     {
         var user = CreateUser();
