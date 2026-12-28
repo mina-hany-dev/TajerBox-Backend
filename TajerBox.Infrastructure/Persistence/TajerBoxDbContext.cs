@@ -32,9 +32,21 @@ public class TajerBoxDbContext : DbContext
 
     public DbSet<ProductImg> ProductImgs => Set<ProductImg>();
 
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Order>(order =>
+        {
+            order.Property(item => item.TotalPrice).HasPrecision(18, 2);
+            order.HasOne<Cart>()
+                .WithMany()
+                .HasForeignKey(item => item.CartId);
+        });
 
         modelBuilder.Entity<Cart>()
             .HasOne<User>()
