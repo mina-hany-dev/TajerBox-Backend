@@ -26,6 +26,8 @@ public class StoreSettings : BaseEntity
 
     public int StoreId { get; private set; }
 
+    public Store? Store { get; private set; }
+
     public string Color { get; private set; } = null!;
 
     public string Style { get; private set; } = null!;
