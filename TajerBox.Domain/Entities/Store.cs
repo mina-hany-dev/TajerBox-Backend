@@ -24,7 +24,11 @@ public class Store : BaseEntity
 
     public int CategoryId { get; private set; }
 
+    public Category? Category { get; private set; }
+
     public int SellerId { get; private set; }
+
+    public Seller? Seller { get; private set; }
 
     public string Description { get; private set; } = null!;
 
